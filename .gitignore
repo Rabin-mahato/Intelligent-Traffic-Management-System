@@ -1,0 +1,27 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated outputs
+outputs/
+runs/
+
+# Large datasets
+datasets/videos/
+datasets/images/
+
+# Model weights
+*.pt
+*.onnx
+
+# Environment variables and secrets
+.env
+*.log
+
+# IDE settings
+.vscode/
