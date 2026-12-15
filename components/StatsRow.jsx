@@ -1,10 +1,10 @@
-import { Truck, AlertTriangle, TrafficLight, AlertCircle } from 'lucide-react';
+import { Truck, AlertTriangle, TrafficCone, AlertCircle } from 'lucide-react';
 
 export default function StatsRow({ totalVehicles, avgCongestion, activeLane, emergencyStatus }) {
   const ICONS = {
     'Total Vehicles': Truck,
     'Average Congestion': AlertTriangle,
-    'Active Green Lane': TrafficLight,
+    'Active Green Lane': TrafficCone,
     'Emergency Alerts': AlertCircle,
   };
 

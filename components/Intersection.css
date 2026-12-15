@@ -1,0 +1,450 @@
+.intersection-dashboard {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.intersection-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 720;
+  overflow: hidden;
+  border: 1px solid #c7d0d4;
+  border-radius: 14px;
+  background: #e9edef;
+  box-shadow: 0 12px 30px rgba(27, 44, 53, 0.12);
+}
+
+.intersection-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sidewalks rect {
+  fill: #dce2e4;
+  stroke: #c4cdd0;
+  stroke-width: 1;
+}
+
+.road-curbs path {
+  fill: none;
+  stroke: #87949a;
+  stroke-width: 7;
+  stroke-linecap: square;
+}
+
+.road-curbs .road-edge-highlight {
+  stroke: #e5e9e9;
+  stroke-width: 2;
+}
+
+.lane-centrelines path {
+  fill: none;
+  stroke: #f0c64f;
+  stroke-width: 3;
+  stroke-linecap: square;
+}
+
+.lane-dividers path {
+  fill: none;
+  stroke: #e8eded;
+  stroke-width: 2.5;
+  stroke-dasharray: 20 18;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+
+.stop-lines path {
+  fill: none;
+  stroke: #f7f8f6;
+  stroke-width: 5;
+  stroke-linecap: square;
+}
+
+.crosswalk-stripes rect {
+  fill: #f5f7f5;
+  opacity: 0.96;
+}
+
+.lane-arrow {
+  fill: none;
+  stroke: #f3f5f4;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.82;
+}
+
+.road-vehicle {
+  filter: url(#vehicle-shadow);
+}
+
+.vehicle-body {
+  stroke: #1b242a;
+  stroke-width: 1.5;
+}
+
+.vehicle-glass {
+  fill: #263d4b;
+  stroke: #9eafb5;
+  stroke-width: 0.8;
+}
+
+.vehicle-glass--rear {
+  fill: #314955;
+}
+
+.vehicle-wheel {
+  fill: #141a1e;
+}
+
+.vehicle-lamp {
+  fill: #f7e3a8;
+}
+
+.road-signal {
+  cursor: pointer;
+  outline: none;
+}
+
+.signal-base {
+  fill: #7d8a90;
+  stroke: #263138;
+  stroke-width: 2;
+}
+
+.signal-housing {
+  fill: #1d262c;
+  stroke: #0e1519;
+  stroke-width: 2;
+  filter: drop-shadow(0 3px 4px rgba(15, 24, 29, 0.3));
+}
+
+.signal-lens {
+  stroke: #10171b;
+  stroke-width: 2;
+}
+
+.signal-lens--red {
+  fill: #572a30;
+}
+
+.signal-lens--yellow {
+  fill: #5d4b25;
+}
+
+.signal-lens--green {
+  fill: #204a37;
+}
+
+.signal-lens--red.is-on {
+  fill: #f0444b;
+  filter: drop-shadow(0 0 5px rgba(240, 68, 75, 0.9));
+}
+
+.signal-lens--yellow.is-on {
+  fill: #ffd34e;
+  filter: drop-shadow(0 0 5px rgba(255, 211, 78, 0.9));
+}
+
+.signal-lens--green.is-on {
+  fill: #35cf78;
+  filter: drop-shadow(0 0 5px rgba(53, 207, 120, 0.9));
+}
+
+.signal-glow {
+  filter: url(#signal-glow);
+  opacity: 0.58;
+}
+
+.signal-glow--red {
+  fill: #f0444b;
+}
+
+.signal-glow--yellow {
+  fill: #ffd34e;
+}
+
+.signal-glow--green {
+  fill: #35cf78;
+}
+
+.road-signal:focus-visible .signal-housing {
+  stroke: #1f7895;
+  stroke-width: 4;
+}
+
+.signal-cards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.signal-module {
+  --signal-color: #c33b43;
+  position: absolute;
+  width: clamp(160px, 19cqi, 205px);
+  height: clamp(184px, 23cqi, 214px);
+  min-width: 0;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: auto;
+  overflow: hidden;
+  border: 1px solid #d5dddf;
+  border-left: 4px solid var(--signal-color);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 7px 18px rgba(26, 43, 51, 0.13);
+  color: #17252d;
+}
+
+.signal-module--red {
+  --signal-color: #c33b43;
+}
+
+.signal-module--yellow {
+  --signal-color: #c18b16;
+}
+
+.signal-module--green {
+  --signal-color: #18844e;
+}
+
+.signal-module--emergency {
+  border-color: #c33b43;
+}
+
+.signal-module--north {
+  top: 2.5%;
+  left: 66%;
+}
+
+.signal-module--west {
+  top: 2.5%;
+  right: 70%;
+}
+
+.signal-module--south {
+  right: 65%;
+  bottom: 2.5%;
+}
+
+.signal-module--east {
+  left: 70%;
+  bottom: 2.5%;
+}
+
+.signal-head {
+  min-height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.signal-heading {
+  min-width: 0;
+}
+
+.signal-kicker {
+  display: block;
+  color: #7a898f;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.dir-label {
+  margin: 3px 0 0;
+  color: #26363e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+
+.signal-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 1px solid color-mix(in srgb, var(--signal-color) 25%, white);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--signal-color) 9%, white);
+  color: var(--signal-color);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.signal-state-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--signal-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--signal-color) 18%, white);
+}
+
+.signal-timer {
+  min-height: 24px;
+  padding: 4px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border: 1px solid #e8edef;
+  border-radius: 7px;
+  background: #f5f8f8;
+  color: #697981;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.signal-timer strong {
+  color: #233740;
+  font-size: 11px;
+}
+
+.signal-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.signal-stat {
+  min-width: 0;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  border: 1px solid #e8edef;
+  border-radius: 7px;
+  background: #fbfcfc;
+}
+
+.signal-stat-label {
+  color: #7b888e;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.signal-stat strong {
+  color: #22343c;
+  font-size: 11px;
+}
+
+.density-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8edef;
+}
+
+.density-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--signal-color);
+  transition: width 180ms ease;
+}
+
+.signal-actions {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.signal-actions button {
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 5px;
+  border: 1px solid #d5dddf;
+  border-radius: 6px;
+  background: #fff;
+  color: #33464f;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.05;
+  cursor: pointer;
+}
+
+.signal-actions button:hover:not(:disabled) {
+  border-color: #9aabb1;
+  background: #f3f7f8;
+}
+
+.signal-actions button:focus-visible {
+  outline: 2px solid #2e8ca3;
+  outline-offset: 1px;
+}
+
+.signal-actions button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.signal-actions .btn-set-green {
+  border-color: #18394a;
+  background: #18394a;
+  color: #fff;
+}
+
+.signal-actions .btn-set-green:hover:not(:disabled) {
+  border-color: #102b38;
+  background: #102b38;
+}
+
+.signal-actions .btn-stop {
+  color: #b3323a;
+}
+
+.signal-actions .btn-extend {
+  color: #345b6a;
+}
+
+.signal-actions .btn-emergency {
+  color: #b3323a;
+}
+
+.signal-actions .btn-emergency--active {
+  border-color: #b3323a;
+  background: #fff1f1;
+}
+
+@media (max-width: 900px) {
+  .intersection-dashboard {
+    display: grid;
+    gap: 14px;
+  }
+
+  .signal-cards {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .signal-module {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: auto;
+    min-height: 190px;
+    padding: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .signal-cards {
+    grid-template-columns: 1fr;
+  }
+}

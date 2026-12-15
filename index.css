@@ -1,16 +1,16 @@
 :root {
-  --bg: #f4f5f7;
+  --bg: #eef1f3;
   --card: #ffffff;
-  --border: #d1d5db;
-  --border-inner: #e5e7eb;
+  --border: #cbd4d8;
+  --border-inner: #e1e7e9;
   --text: #111827;
-  --text-muted: #4b5563;
-  --navy: #1e3a5f;
-  --navy-hover: #163252;
-  --asphalt: #374151;
-  --terrain: #e5e7eb;
-  --edge: #f9fafb;
-  --dash: #f59e0b;
+  --text-muted: #53636b;
+  --navy: #18394a;
+  --navy-hover: #102b38;
+  --asphalt: #2e3941;
+  --terrain: #e9edef;
+  --edge: #edf2f2;
+  --dash: #f2c64d;
   --red: #dc2626;
   --red-dark: #b91c1c;
   --yellow: #eab308;
@@ -176,14 +176,14 @@ body,
 /* ---------------------------------------------------------------- Layout */
 .container {
   padding: 24px;
-  max-width: 1300px;
+  max-width: 1500px;
   margin: 0 auto;
 }
 
 .stats-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   margin-bottom: 24px;
 }
 
@@ -191,11 +191,12 @@ body,
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  min-width: 0;
+  min-height: 104px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  height: 100%;
 }
 
 .stat-header {
@@ -221,12 +222,15 @@ body,
   color: var(--text-muted);
   flex: 1;
   min-width: 0;
+  line-height: 1.3;
 }
 
 .stat-value {
   font-size: 22px;
   font-weight: 700;
   font-variant-nums: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .stat-card--alert .stat-value {
@@ -235,685 +239,13 @@ body,
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 24px;
   align-items: start;
 }
 
-/* ---------------------------------------------------------------- Intersection diagram */
-.intersection-wrap {
-  position: relative;
-  width: 980px;
-  height: 680px;
-  max-width: 100%;
-  max-height: 100vh;
-  margin: 0 auto;
-  background: var(--terrain);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.terrain {
-  position: absolute;
-  inset: 0;
-  background: var(--terrain);
-}
-
-.road {
-  position: absolute;
-  background: var(--asphalt);
-}
-
-.road-h {
-  top: 270px;
-  left: 0;
-  width: 100%;
-  height: 140px;
-}
-
-.road-v {
-  top: 0;
-  left: 420px;
-  width: 140px;
-  height: 100%;
-}
-
-.intersection-center {
-  position: absolute;
-  top: 270px;
-  left: 420px;
-  width: 140px;
-  height: 140px;
-  background: var(--asphalt);
-  z-index: 2;
-  border-radius: 18px;
-}
-
-/* Curved corner blocks - blend road arms smoothly into intersection center */
-.corner {
-  position: absolute;
-  background: var(--asphalt);
-  z-index: 3;
-}
-.corner-nw {
-  top: 270px;
-  left: 420px;
-  width: 30px;
-  height: 30px;
-  border-top-left-radius: 30px;
-  box-shadow: -6px -6px 0 0 var(--asphalt);
-}
-.corner-ne {
-  top: 270px;
-  left: 530px;
-  width: 30px;
-  height: 30px;
-  border-top-right-radius: 30px;
-  box-shadow: 6px -6px 0 0 var(--asphalt);
-}
-.corner-sw {
-  top: 380px;
-  left: 420px;
-  width: 30px;
-  height: 30px;
-  border-bottom-left-radius: 30px;
-  box-shadow: -6px 6px 0 0 var(--asphalt);
-}
-.corner-se {
-  top: 380px;
-  left: 530px;
-  width: 30px;
-  height: 30px;
-  border-bottom-right-radius: 30px;
-  box-shadow: 6px 6px 0 0 var(--asphalt);
-}
-
-.edge-line {
-  position: absolute;
-  background: var(--edge);
-  z-index: 3;
-}
-
-.edge-h.top {
-  top: 270px;
-  left: 0;
-  width: 100%;
-  height: 3px;
-}
-
-.edge-h.bottom {
-  top: 410px;
-  left: 0;
-  width: 100%;
-  height: 3px;
-}
-
-.edge-v.left {
-  top: 0;
-  left: 420px;
-  width: 3px;
-  height: 100%;
-}
-
-.edge-v.right {
-  top: 0;
-  left: 560px;
-  width: 3px;
-  height: 100%;
-}
-
-/* ---------------------------------------------------------------- Road lane markings */
-.dy-h {
-  position: absolute;
-  background: var(--dash);
-  z-index: 4;
-  top: 338px;
-  height: 2px;
-}
-.dy-h.dy-h-left {
-  left: 0;
-  width: 420px;
-}
-.dy-h.dy-h-right {
-  left: 560px;
-  width: 420px;
-}
-
-.dy-v {
-  position: absolute;
-  background: var(--dash);
-  z-index: 4;
-  left: 488px;
-  width: 2px;
-}
-.dy-v.dy-v-top {
-  top: 0;
-  height: 270px;
-}
-.dy-v.dy-v-bottom {
-  top: 410px;
-  height: 270px;
-}
-
-.dw-h {
-  position: absolute;
-  background: repeating-linear-gradient(
-    to right,
-    #ffffff 0,
-    #ffffff 12px,
-    transparent 12px,
-    transparent 24px
-  );
-  z-index: 4;
-  height: 2px;
-}
-.dw-h.dw-h-left {
-  top: 305px;
-  left: 0;
-  width: 420px;
-}
-.dw-h.dw-h-right {
-  top: 375px;
-  left: 560px;
-  width: 420px;
-}
-
-.dw-v {
-  position: absolute;
-  background: repeating-linear-gradient(
-    to bottom,
-    #ffffff 0,
-    #ffffff 12px,
-    transparent 12px,
-    transparent 24px
-  );
-  z-index: 4;
-  width: 2px;
-}
-.dw-v.dw-v-top {
-  left: 455px;
-  top: 0;
-  height: 270px;
-}
-.dw-v.dw-v-bottom {
-  left: 525px;
-  top: 410px;
-  height: 270px;
-}
-
-/* Remove old centerline styles */
-.centerline {
-  display: none;
-}
-.cl-north,
-.cl-south,
-.cl-west,
-.cl-east {
-  display: none;
-}
-
-.crosswalk {
-  position: absolute;
-  z-index: 5;
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-    to right,
-    #ffffff 0,
-    #ffffff 8px,
-    transparent 8px,
-    transparent 14px
-  );
-  opacity: 1;
-}
-
-.crosswalk-n {
-  top: 256px;
-  left: 420px;
-  width: 140px;
-  height: 14px;
-}
-
-.crosswalk-s {
-  top: 410px;
-  left: 420px;
-  width: 140px;
-  height: 14px;
-}
-
-.crosswalk-w {
-  top: 270px;
-  left: 406px;
-  width: 14px;
-  height: 140px;
-  background: repeating-linear-gradient(
-    to bottom,
-    #ffffff 0,
-    #ffffff 8px,
-    transparent 8px,
-    transparent 14px
-  );
-}
-
-.crosswalk-e {
-  top: 270px;
-  left: 560px;
-  width: 14px;
-  height: 140px;
-  background: repeating-linear-gradient(
-    to bottom,
-    #ffffff 0,
-    #ffffff 8px,
-    transparent 8px,
-    transparent 14px
-  );
-}
-
-.road-label {
-  position: absolute;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #e5e7eb;
-  z-index: 5;
-  opacity: 0.9;
-}
-
-.label-n {
-  left: 50%;
-  top: 15px;
-  transform: translateX(-50%);
-}
-
-.label-s {
-  left: 50%;
-  bottom: 15px;
-  transform: translateX(-50%);
-}
-
-.label-w {
-  left: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.label-e {
-  right: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-/* ---------------------------------------------------------------- Traffic light module */
-.signal-module {
-  position: absolute;
-  width: 105px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 3px 4px 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 10;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  font-size: 10px;
-}
-
-.signal-module--emergency {
-  border-color: var(--red-dark);
-}
-
-.signal-module--emergency .dir-label {
-  color: var(--red-dark);
-  font-weight: 700;
-}
-
-.signal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.dir-label {
-  font-size: 8px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
-}
-
-.state-badge {
-  font-size: 9px;
-  font-weight: 700;
-  border-radius: 4px;
-  padding: 1px 4px;
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-.state-red {
-  background: var(--red);
-}
-
-.state-yellow {
-  background: var(--yellow);
-  color: #111827;
-}
-
-.state-green {
-  background: var(--green);
-}
-
-.countdown {
-  font-variant-nums: tabular-nums;
-  font-weight: 700;
-  margin-left: 3px;
-  font-size: 10px;
-}
-
-.housing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  background: var(--housing);
-  border: 1px solid #0b0c10;
-  border-radius: 7px;
-  padding: 3px;
-  width: 100%;
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.6);
-}
-
-.bulb {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--lamp-rim);
-  background: var(--lamp-off);
-  opacity: 0.35;
-}
-
-.bulb::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.5), transparent 60%);
-  pointer-events: none;
-}
-
-.bulb::after {
-  content: "";
-  position: absolute;
-  top: -2px;
-  left: -1px;
-  right: -1px;
-  height: 2px;
-  background: var(--lamp-visor);
-  border: 1px solid var(--lamp-rim);
-  border-bottom: none;
-  border-radius: 4px 4px 0 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.bulb.off {
-  opacity: 0.35;
-  background: #374151;
-}
-
-.bulb.on {
-  opacity: 1;
-  border-color: var(--lamp-rim);
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4), 0 0 6px rgba(0, 0, 0, 0.3);
-}
-
-.bulb.on.red {
-  background: #dc2626 !important;
-  opacity: 1 !important;
-}
-
-.bulb.on.yellow {
-  background: #eab308 !important;
-  opacity: 1 !important;
-}
-
-.bulb.on.green {
-  background: #16a34a !important;
-  opacity: 1 !important;
-}
-
-.signal-stats {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  font-size: 10px;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  color: var(--text-muted);
-}
-
-.stat .stat-num {
-  color: var(--text);
-  font-variant-nums: tabular-nums;
-  font-weight: 700;
-  font-size: 11px;
-}
-
-.stat-unit {
-  font-size: 9px;
-}
-
-.signal-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.signal-actions button {
-  width: 100%;
-  padding: 3px 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: #fff;
-  color: var(--text);
-  font-size: 10px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.signal-actions button:hover {
-  background: #f3f4f6;
-  border-color: #9ca3af;
-}
-
-.btn-set-green {
-  background: var(--navy);
-  color: #ffffff;
-  border-color: var(--navy);
-}
-
-.btn-set-green:hover:not(:disabled) {
-  background: var(--navy-hover);
-}
-
-.btn-set-green:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  background: #9ca3af;
-  border-color: #9ca3af;
-  color: #ffffff;
-}
-
-.btn-emergency {
-  background: var(--red);
-  color: #ffffff;
-  border-color: var(--red);
-}
-
-.btn-emergency:hover:not(.btn-emergency--active) {
-  background: var(--red-dark);
-}
-
-.btn-emergency--active {
-  background: var(--red-dark);
-}
-
-.green-duration {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--text-muted);
-  padding: 2px 5px;
-  background: #f3f4f6;
-  border-radius: 4px;
-  margin-bottom: 2px;
-}
-
-.green-duration .label {
-  color: var(--text-muted);
-}
-
-.green-duration .value {
-  color: var(--text);
-  font-variant-nums: tabular-nums;
-}
-
-.wait-time {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--text-muted);
-  padding: 2px 5px;
-  background: #fafafa;
-  border: 1px dashed var(--border);
-  border-radius: 4px;
-  margin-bottom: 2px;
-}
-
-.wait-time .label {
-  color: var(--text-muted);
-}
-
-.wait-time .value {
-  color: var(--red-dark);
-  font-variant-nums: tabular-nums;
-}
-
-.btn-stop {
-  background: #f3f4f6;
-  color: var(--red-dark);
-  border-color: var(--red-dark);
-}
-
-.btn-stop:hover {
-  background: #fdeaea;
-  border-color: var(--red);
-}
-
-.btn-extend {
-  background: var(--navy);
-  color: #ffffff;
-  border-color: var(--navy);
-  font-size: 9px;
-  padding: 3px 6px;
-}
-
-.btn-extend:hover {
-  background: var(--navy-hover);
-}
-
-/* ---------------------------------------------------------------- On-road traffic signals */
-.road-signal {
-  position: absolute;
-  z-index: 15;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: 10px;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.road-signal-housing {
-  display: flex;
-  gap: 2px;
-  background: var(--housing);
-  border: 1px solid #0b0c10;
-  border-radius: 6px;
-  padding: 2px;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
-}
-
-.road-signal.rs-horizontal .road-signal-housing {
-  flex-direction: row;
-  width: 72px;
-}
-
-.road-signal.rs-vertical .road-signal-housing {
-  flex-direction: column;
-  width: 24px;
-}
-
-.road-bulb {
-  position: relative;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid var(--lamp-rim);
-  background: var(--lamp-off);
-  opacity: 0.3;
-}
-
-.road-bulb::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.5), transparent 60%);
-  pointer-events: none;
-}
-
-.road-bulb.off {
-  opacity: 0.3;
-  background: #374151;
-}
-
-.road-bulb.on {
-  opacity: 1;
-  border-color: var(--lamp-rim);
-}
-
-.road-bulb.on.red {
-  background: #dc2626 !important;
-  opacity: 1 !important;
-  box-shadow: 0 0 10px #dc2626, inset 0 0 6px rgba(0, 0, 0, 0.4);
-}
-
-.road-bulb.on.yellow {
-  background: #eab308 !important;
-  opacity: 1 !important;
-  box-shadow: 0 0 10px #eab308, inset 0 0 6px rgba(0, 0, 0, 0.4);
-}
-
-.road-bulb.on.green {
-  background: #16a34a !important;
-  opacity: 1 !important;
-  box-shadow: 0 0 10px #16a34a, inset 0 0 6px rgba(0, 0, 0, 0.4);
+.diagram-panel {
+  min-width: 0;
 }
 
 /* ---------------------------------------------------------------- Activity Log */
@@ -1001,17 +333,48 @@ body,
 }
 
 /* ---------------------------------------------------------------- Responsive */
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
   .log-panel {
-    height: 300px;
+    height: 340px;
   }
+}
+
+@media (max-width: 900px) {
   .container {
     padding: 16px;
   }
   .stats-row {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .brand,
+  .brand-text {
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .brand-sub {
+    font-size: 11px;
+  }
+  .header-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .clock-card {
+    padding: 5px 8px;
   }
 }

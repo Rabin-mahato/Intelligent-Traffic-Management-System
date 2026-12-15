@@ -7,61 +7,54 @@ export default function TrafficLight({
   congestion,
   emergency,
   waitTime,
-  greenDuration,
   onSetGreen,
   onStop,
   onEmergency,
   onExtendTime,
-  style,
 }) {
-  const isRed = signal === 'red';
   const isActive = signal === 'green' || signal === 'yellow';
-  const showExtend = isActive && greenDuration > 0;
-  const showStop = isActive;
+  const remainingTime = signal === 'red' ? waitTime : countdown;
+  const timerLabel = signal === 'red' ? 'Estimated wait' : 'Time remaining';
 
   return (
-    <div
-      className={`signal-module${emergency ? ' signal-module--emergency' : ''}`}
-      style={{ position: 'absolute', ...style }}
+    <article
+      className={`signal-module signal-module--${direction} signal-module--${signal}${emergency ? ' signal-module--emergency' : ''}`}
+      aria-label={`${label} road information`}
     >
-      <div className="signal-head">
-        <span className="dir-label">{label}</span>
-        <span className={`state-badge state-${signal}`}>
+      <header className="signal-head">
+        <div className="signal-heading">
+          <span className="signal-kicker">INCOMING ROAD</span>
+          <h3 className="dir-label">{label}</h3>
+        </div>
+        <span className="signal-state">
+          <span className="signal-state-dot" aria-hidden="true" />
           {signal.toUpperCase()}
-          {countdown > 0 && <span className="countdown tabular-nums"> {countdown}s</span>}
         </span>
-      </div>
+      </header>
 
-      <div className="housing">
-        <div className={`bulb bulb-red ${signal === 'red' ? 'on red' : 'off'}`} aria-label="Red light" />
-        <div className={`bulb bulb-yellow ${signal === 'yellow' ? 'on yellow' : 'off'}`} aria-label="Yellow light" />
-        <div className={`bulb bulb-green ${signal === 'green' ? 'on green' : 'off'}`} aria-label="Green light" />
+      <div className="signal-timer">
+        <span>{timerLabel}</span>
+        <strong className="tabular-nums">{remainingTime > 0 ? `${remainingTime}s` : '—'}</strong>
       </div>
 
       <div className="signal-stats">
-        <div className="stat">
-          <span className="stat-num tabular-nums">{vehicleCount}</span>
-          <span className="stat-unit">vehicles</span>
+        <div className="signal-stat">
+          <span className="signal-stat-label">Vehicles</span>
+          <strong className="tabular-nums">{vehicleCount}</strong>
         </div>
-        <div className="stat">
-          <span className="stat-num tabular-nums">{congestion}</span>
-          <span className="stat-unit">%</span>
+        <div className="signal-stat">
+          <span className="signal-stat-label">Density</span>
+          <strong className="tabular-nums">{congestion}%</strong>
         </div>
       </div>
 
-      {!isRed && greenDuration > 0 && (
-        <div className="green-duration">
-          <span className="label">Green:</span>
-          <span className="value tabular-nums">{greenDuration}s</span>
-        </div>
-      )}
-
-      {isRed && (
-        <div className="wait-time">
-          <span className="label">Wait:</span>
-          <span className="value tabular-nums">{waitTime > 0 ? waitTime + 's' : '0s'}</span>
-        </div>
-      )}
+      <div
+        className="density-track"
+        role="img"
+        aria-label={`Traffic density ${congestion}%`}
+      >
+        <span style={{ width: `${Math.min(100, Math.max(0, congestion))}%` }} />
+      </div>
 
       <div className="signal-actions">
         <button
@@ -72,24 +65,22 @@ export default function TrafficLight({
         >
           Set Green
         </button>
-        {showStop && (
-          <button
-            className="btn-stop"
-            onClick={() => onStop(direction)}
-            aria-label={`Stop ${label}`}
-          >
-            Stop
-          </button>
-        )}
-        {showExtend && (
-          <button
-            className="btn-extend"
-            onClick={() => onExtendTime(direction, 10)}
-            aria-label={`Add 10s to ${label} green`}
-          >
-            +10s
-          </button>
-        )}
+        <button
+          className="btn-stop"
+          onClick={() => onStop(direction)}
+          disabled={!isActive}
+          aria-label={`Stop ${label}`}
+        >
+          Stop
+        </button>
+        <button
+          className="btn-extend"
+          onClick={() => onExtendTime(direction, 10)}
+          disabled={signal !== 'green'}
+          aria-label={`Add 10 seconds to ${label} green`}
+        >
+          +10s
+        </button>
         <button
           className={`btn-emergency${emergency ? ' btn-emergency--active' : ''}`}
           onClick={() => onEmergency(direction)}
@@ -98,6 +89,6 @@ export default function TrafficLight({
           {emergency ? 'Clear Emergency' : 'Emergency Priority'}
         </button>
       </div>
-    </div>
+    </article>
   );
 }

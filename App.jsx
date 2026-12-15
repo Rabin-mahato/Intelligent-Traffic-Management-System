@@ -297,7 +297,6 @@ export default function App() {
             <RoadIntersection
               lanes={lanes}
               phase={phase}
-              greenDurations={greenDurations}
               waitTimes={waitTimes}
               onSetGreen={setManualGreen}
               onStop={handleStop}
