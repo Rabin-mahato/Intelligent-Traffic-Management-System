@@ -105,6 +105,39 @@ def count_unique_vehicles(
     return sum(counts.values()), dict(sorted(counts.items()))
 
 
+def count_stable_vehicles(
+    detections_by_frame: Iterable[Iterable[object]],
+    minimum_frames: int = 10,
+) -> tuple[int, dict[str, int]]:
+    """Count track IDs that remain detected for a minimum number of frames."""
+    if minimum_frames < 1:
+        raise ValueError("minimum_frames must be at least 1")
+
+    track_frames: dict[int, set[int]] = {}
+    track_classes: dict[int, Counter[str]] = {}
+
+    for frame_number, detections in enumerate(detections_by_frame, start=1):
+        for detection in detections:
+            track_id = _detection_track_id(detection)
+            class_id, name = _detection_class(detection)
+            if track_id is None or not _is_vehicle_class(class_id, name):
+                continue
+
+            vehicle_name = name or _vehicle_class_name(class_id)
+            track_frames.setdefault(track_id, set()).add(frame_number)
+            track_classes.setdefault(track_id, Counter())[vehicle_name] += 1
+
+    counts: Counter[str] = Counter()
+    for track_id, frames in track_frames.items():
+        if len(frames) < minimum_frames:
+            continue
+        class_counts = track_classes[track_id]
+        vehicle_name = class_counts.most_common(1)[0][0]
+        counts[vehicle_name] += 1
+
+    return sum(counts.values()), dict(sorted(counts.items()))
+
+
 def _is_vehicle_class(class_id: int | None, name: str | None) -> bool:
     if name is not None:
         return name in VEHICLE_CLASS_NAMES

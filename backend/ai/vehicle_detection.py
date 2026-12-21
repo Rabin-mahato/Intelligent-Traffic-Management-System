@@ -19,6 +19,7 @@ if __package__ in (None, ""):
 from backend.traffic_management.density_calculation import (
     VEHICLE_CLASS_NAMES,
     calculate_density,
+    count_stable_vehicles,
     peak_vehicle_counts_by_type,
 )
 
@@ -178,6 +179,7 @@ def extract_detections(result):
         return frame_detections
 
     class_ids = boxes.cls.int().cpu().tolist()
+    confidences = boxes.conf.cpu().tolist() if boxes.conf is not None else [None] * len(class_ids)
     track_ids = boxes.id
     if track_ids is None:
         frame_track_ids = [None] * len(class_ids)
@@ -185,16 +187,18 @@ def extract_detections(result):
         frame_track_ids = track_ids.int().cpu().tolist()
     box_coordinates = boxes.xyxy.cpu().tolist()
 
-    for class_id, track_id, bbox in zip(
+    for class_id, track_id, bbox, confidence in zip(
         class_ids,
         frame_track_ids,
         box_coordinates,
+        confidences,
     ):
         frame_detections.append({
             "track_id": track_id,
             "class_id": class_id,
             "name": result.names[class_id],
             "bbox": bbox,
+            "confidence": confidence,
         })
 
     return frame_detections
@@ -326,6 +330,7 @@ if args.comparison_mode == "synchronized":
 
     camera_streams = {}
     camera_frames = {side: [] for side in side_names}
+    camera_detections = {side: [] for side in side_names}
 
     for video_path, side_name in zip(video_files, side_names):
         video_name = side_name
@@ -366,6 +371,7 @@ if args.comparison_mode == "synchronized":
         side_comparison = {}
         for side_name, result in zip(side_names, results):
             frame_detections = extract_detections(result)
+            camera_detections[side_name].append(frame_detections)
             frame_density = calculate_density(frame_detections)
             camera_frames[side_name].append({
                 "frame": frame_number,
@@ -406,15 +412,23 @@ if args.comparison_mode == "synchronized":
         peak_type_counts = peak_vehicle_counts_by_type(
             camera_frames[side_name]
         )
+        total_vehicle_count, total_type_counts = count_stable_vehicles(
+            camera_detections[side_name]
+        )
         comparison_summary[side_name] = {
             "video": video_path,
             "frames_processed": actual_frames,
             "max_vehicles_in_one_frame": peak_vehicle_count,
             "max_vehicle_count_by_type": peak_type_counts,
+            "total_vehicles": total_vehicle_count,
+            "total_vehicle_count_by_type": total_type_counts,
+            "counting_method": "stable_track_ids (minimum 10 frames)",
         }
         print(
-            f"{side_name}: maximum simultaneous vehicles: "
-            f"{peak_vehicle_count}; max by type: {peak_type_counts}"
+            f"{side_name}: total unique vehicles: {total_vehicle_count}; "
+            f"total by type: {total_type_counts}; "
+            f"maximum simultaneous vehicles: {peak_vehicle_count}; "
+            f"max by type: {peak_type_counts}"
         )
         density_path = os.path.join(
             output_folder,
@@ -428,6 +442,9 @@ if args.comparison_mode == "synchronized":
                     "video": video_path,
                     "side": side_name,
                     "fps": video_metadata[video_path]["fps"],
+                    "total_vehicles": total_vehicle_count,
+                    "total_vehicle_count_by_type": total_type_counts,
+                    "counting_method": "stable_track_ids (minimum 10 frames)",
                     "frames": camera_frames[side_name],
                 },
                 density_file,
@@ -486,11 +503,12 @@ else:
 
         frame_count = 0
         video_frame_densities = []
+        video_detections = []
 
         results = model.track(
             source=video_path,
             stream=True,
-            persist=False,
+            persist=True,
             classes=vehicle_class_ids,
             conf=args.conf,
             imgsz=args.imgsz,
@@ -507,6 +525,7 @@ else:
             frame_count += 1
 
             frame_detections = extract_detections(result)
+            video_detections.append(frame_detections)
             video_frame_densities.append({
                 "frame": frame_count,
                 **calculate_density(frame_detections),
@@ -522,10 +541,15 @@ else:
         peak_type_counts = peak_vehicle_counts_by_type(
             video_frame_densities
         )
+        total_vehicle_count, total_type_counts = count_stable_vehicles(
+            video_detections
+        )
 
         print(f"Frames processed: {frame_count}")
         print(
-            f"Maximum simultaneous vehicles: {peak_vehicle_count}; "
+            f"Total unique vehicles: {total_vehicle_count}; "
+            f"total by type: {total_type_counts}; "
+            f"maximum simultaneous vehicles: {peak_vehicle_count}; "
             f"max by type: {peak_type_counts}"
         )
 
@@ -534,6 +558,9 @@ else:
             "frames_processed": frame_count,
             "max_vehicles_in_one_frame": peak_vehicle_count,
             "max_vehicle_count_by_type": peak_type_counts,
+            "total_vehicles": total_vehicle_count,
+            "total_vehicle_count_by_type": total_type_counts,
+            "counting_method": "stable_track_ids (minimum 10 frames)",
         }
         density_path = os.path.join(
             output_folder,
@@ -547,6 +574,9 @@ else:
                     "video": video_path,
                     "side": video_name,
                     "comparison_mode": "independent",
+                    "total_vehicles": total_vehicle_count,
+                    "total_vehicle_count_by_type": total_type_counts,
+                    "counting_method": "stable_track_ids (minimum 10 frames)",
                     "frames": video_frame_densities,
                 },
                 density_file,

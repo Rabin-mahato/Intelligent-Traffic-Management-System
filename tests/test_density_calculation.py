@@ -5,6 +5,7 @@ from backend.traffic_management.density_calculation import (
     ApproachDensityTracker,
     calculate_density,
     classify_density,
+    count_stable_vehicles,
     count_vehicles,
     count_unique_vehicles,
     peak_vehicle_counts_by_type,
@@ -46,6 +47,21 @@ class DensityCalculationTests(unittest.TestCase):
             types,
             {"bicycle": 1, "car": 1}
         )
+
+    def test_counts_only_tracks_seen_for_minimum_frames(self):
+        detections_by_frame = [
+            [{"track_id": 10, "class_id": 2, "name": "car"}],
+            [{"track_id": 10, "class_id": 2, "name": "car"}],
+            [{"track_id": 11, "class_id": 5, "name": "bus"}],
+        ]
+
+        count, types = count_stable_vehicles(
+            detections_by_frame,
+            minimum_frames=2,
+        )
+
+        self.assertEqual(count, 1)
+        self.assertEqual(types, {"car": 1})
 
     def test_peak_vehicle_counts_use_maximum_in_any_single_frame(self):
         frame_densities = [
