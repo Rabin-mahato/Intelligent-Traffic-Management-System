@@ -6,6 +6,8 @@ export default function TrafficLight({
   vehicleCount,
   congestion,
   emergency,
+  emergencyQueued,
+  priorityActive,
   waitTime,
   onSetGreen,
   onStop,
@@ -15,6 +17,11 @@ export default function TrafficLight({
   const isActive = signal === 'green' || signal === 'yellow';
   const remainingTime = signal === 'red' ? waitTime : countdown;
   const timerLabel = signal === 'red' ? 'Estimated wait' : 'Time remaining';
+  const priorityLabel = emergency
+    ? 'EMERGENCY PRIORITY'
+    : emergencyQueued
+      ? 'EMERGENCY APPROACHING'
+      : 'Standard priority';
 
   return (
     <article
@@ -34,7 +41,13 @@ export default function TrafficLight({
 
       <div className="signal-timer">
         <span>{timerLabel}</span>
-        <strong className="tabular-nums">{remainingTime > 0 ? `${remainingTime}s` : '—'}</strong>
+        <strong className="tabular-nums">
+          {emergency && remainingTime <= 0
+            ? 'Clearing'
+            : remainingTime > 0
+              ? `${remainingTime}s`
+              : '—'}
+        </strong>
       </div>
 
       <div className="signal-stats">
@@ -56,11 +69,19 @@ export default function TrafficLight({
         <span style={{ width: `${Math.min(100, Math.max(0, congestion))}%` }} />
       </div>
 
+      <div
+        className={`priority-status${emergency ? ' priority-status--active' : emergencyQueued ? ' priority-status--queued' : ''}`}
+        aria-live="polite"
+      >
+        <span className="priority-status-dot" aria-hidden="true" />
+        <span>{priorityLabel}</span>
+      </div>
+
       <div className="signal-actions">
         <button
           className="btn-set-green"
           onClick={() => onSetGreen(direction)}
-          disabled={signal === 'green'}
+          disabled={signal === 'green' || priorityActive}
           aria-label={`Set ${label} to green`}
         >
           Set Green
@@ -68,7 +89,7 @@ export default function TrafficLight({
         <button
           className="btn-stop"
           onClick={() => onStop(direction)}
-          disabled={!isActive}
+          disabled={!isActive || priorityActive}
           aria-label={`Stop ${label}`}
         >
           Stop
@@ -76,7 +97,7 @@ export default function TrafficLight({
         <button
           className="btn-extend"
           onClick={() => onExtendTime(direction, 10)}
-          disabled={signal !== 'green'}
+          disabled={signal !== 'green' || priorityActive}
           aria-label={`Add 10 seconds to ${label} green`}
         >
           +10s
@@ -84,9 +105,14 @@ export default function TrafficLight({
         <button
           className={`btn-emergency${emergency ? ' btn-emergency--active' : ''}`}
           onClick={() => onEmergency(direction)}
-          aria-label={emergency ? `Clear emergency priority on ${label}` : `Trigger emergency priority on ${label}`}
+          disabled={emergency}
+          aria-label={emergency
+            ? `Emergency priority active on ${label}`
+            : emergencyQueued
+              ? `Cancel emergency request on ${label}`
+              : `Dispatch emergency vehicle from ${label}`}
         >
-          {emergency ? 'Clear Emergency' : 'Emergency Priority'}
+          {emergency ? 'Priority Active' : emergencyQueued ? 'Cancel Priority' : 'Dispatch Emergency'}
         </button>
       </div>
     </article>

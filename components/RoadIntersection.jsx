@@ -1,6 +1,7 @@
 import TrafficLight from './TrafficLight.jsx';
 import RoadSignal from './RoadSignal.jsx';
 import { DIRECTIONS, DIRECTION_LABELS } from '../data/mockTrafficData.js';
+import { vehiclePosition, vehicleRadius } from '../simulation/trafficSimulation.js';
 
 const SIGNAL_POSITIONS = {
   north: { x: 626, y: 176 },
@@ -9,31 +10,25 @@ const SIGNAL_POSITIONS = {
   west: { x: 326, y: 211 },
 };
 
-const VEHICLE_POSITIONS = {
-  north: [{ x: 425, y: 180 }, { x: 425, y: 116 }],
-  east: [{ x: 670, y: 285 }, { x: 735, y: 285 }],
-  south: [{ x: 575, y: 540 }, { x: 575, y: 606 }],
-  west: [{ x: 330, y: 435 }, { x: 265, y: 435 }],
-};
+function VehicleDot({ vehicle }) {
+  const { x, y } = vehiclePosition(vehicle.direction, vehicle.progress);
+  const isEmergency = vehicle.type === 'ambulance' || vehicle.type === 'firebrigade';
+  const label = vehicle.type === 'firebrigade'
+    ? 'Fire brigade'
+    : vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1);
 
-const VEHICLE_COLORS = ['#d6e0e5', '#688da2'];
-
-function Vehicle({ x, y, rotation, color }) {
   return (
     <g
-      className="road-vehicle"
-      transform={`translate(${x} ${y}) rotate(${rotation})`}
-      aria-hidden="true"
+      className={`vehicle-dot${isEmergency ? ' vehicle-dot--emergency' : ''}`}
+      transform={`translate(${x} ${y})`}
+      data-vehicle-id={vehicle.id}
+      data-direction={vehicle.direction}
+      data-vehicle-type={vehicle.type}
+      aria-label={`${label}, ${vehicle.direction} approach`}
     >
-      <rect x="-12" y="-21" width="24" height="42" rx="7" className="vehicle-body" fill={color} />
-      <path d="M-8 -8  -6 -15 Q0 -19 6 -15 L8 -8Z" className="vehicle-glass" />
-      <path d="M-7 3 H7 V10 H-7Z" className="vehicle-glass vehicle-glass--rear" />
-      <rect x="-14" y="-13" width="3" height="8" rx="1.5" className="vehicle-wheel" />
-      <rect x="11" y="-13" width="3" height="8" rx="1.5" className="vehicle-wheel" />
-      <rect x="-14" y="7" width="3" height="8" rx="1.5" className="vehicle-wheel" />
-      <rect x="11" y="7" width="3" height="8" rx="1.5" className="vehicle-wheel" />
-      <rect x="-8" y="-20" width="5" height="2" rx="1" className="vehicle-lamp" />
-      <rect x="3" y="-20" width="5" height="2" rx="1" className="vehicle-lamp" />
+      <title>{`${label} on the ${vehicle.direction} approach`}</title>
+      <circle className="vehicle-dot-halo" r={vehicleRadius(vehicle.type) + 1.5} />
+      <circle className="vehicle-dot-body" r={vehicleRadius(vehicle.type)} />
     </g>
   );
 }
@@ -50,13 +45,11 @@ function LaneArrow({ x, y, rotation, turn = false }) {
   );
 }
 
-function visibleVehicleCount(vehicleCount) {
-  return Math.min(2, Math.ceil(vehicleCount / 12));
-}
-
 export default function RoadIntersection({
   lanes,
   phase,
+  vehicles,
+  emergencyActive,
   waitTimes,
   onSetGreen,
   onStop,
@@ -76,28 +69,17 @@ export default function RoadIntersection({
       vehicleCount: lane.vehicleCount,
       congestion: lane.congestion,
       emergency: lane.emergency,
+      emergencyQueued: lane.emergencyQueued,
       waitTime: waitTimes[dir] || 0,
     };
   });
 
   const crosswalkBars = Array.from({ length: 6 }, (_, index) => index);
-  const vehicleGroups = lights.flatMap((light) => {
-    const positions = VEHICLE_POSITIONS[light.dir].slice(0, visibleVehicleCount(light.vehicleCount));
-    const rotation = { north: 180, east: -90, south: 0, west: 90 }[light.dir];
-
-    return positions.map((position, index) => (
-      <Vehicle
-        key={`${light.dir}-${index}`}
-        {...position}
-        rotation={rotation}
-        color={VEHICLE_COLORS[(index + DIRECTIONS.indexOf(light.dir)) % VEHICLE_COLORS.length]}
-      />
-    ));
-  });
 
   return (
     <div className="intersection-dashboard">
-      <div className="intersection-wrap">
+      <div className="intersection-stage">
+        <div className="intersection-wrap">
         <svg
           className="intersection-art"
           viewBox="0 0 1000 720"
@@ -129,9 +111,6 @@ export default function RoadIntersection({
             >
               <path d="M0 0 8 4 0 8Z" fill="#f3f5f4" />
             </marker>
-            <filter id="vehicle-shadow" x="-35%" y="-25%" width="170%" height="160%">
-              <feDropShadow dx="0" dy="2" stdDeviation="1.5" floodColor="#111820" floodOpacity="0.35" />
-            </filter>
             <filter id="signal-glow" x="-80%" y="-80%" width="260%" height="260%">
               <feGaussianBlur stdDeviation="2.5" />
             </filter>
@@ -193,8 +172,12 @@ export default function RoadIntersection({
             <LaneArrow x={820} y={335} rotation={-90} turn />
           </g>
 
-          <g className="vehicles">
-            {vehicleGroups}
+          <g className="vehicles" aria-label="Live vehicle simulation">
+            {DIRECTIONS.flatMap((direction) =>
+              vehicles[direction].map((vehicle) => (
+                <VehicleDot key={vehicle.id} vehicle={vehicle} />
+              ))
+            )}
           </g>
 
           {lights.map((light) => (
@@ -208,26 +191,35 @@ export default function RoadIntersection({
             />
           ))}
         </svg>
+        </div>
+
+        <div className="signal-cards" aria-label="Directional signal controls">
+          {lights.map((light) => (
+            <TrafficLight
+              key={light.dir}
+              direction={light.dir}
+              label={light.label}
+              signal={light.signal}
+              countdown={light.countdown}
+              vehicleCount={light.vehicleCount}
+              congestion={light.congestion}
+              emergency={light.emergency}
+              emergencyQueued={light.emergencyQueued}
+              priorityActive={emergencyActive}
+              waitTime={light.waitTime}
+              onSetGreen={onSetGreen}
+              onStop={onStop}
+              onEmergency={onEmergency}
+              onExtendTime={onExtendTime}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="signal-cards" aria-label="Directional signal controls">
-        {lights.map((light) => (
-          <TrafficLight
-            key={light.dir}
-            direction={light.dir}
-            label={light.label}
-            signal={light.signal}
-            countdown={light.countdown}
-            vehicleCount={light.vehicleCount}
-            congestion={light.congestion}
-            emergency={light.emergency}
-            waitTime={light.waitTime}
-            onSetGreen={onSetGreen}
-            onStop={onStop}
-            onEmergency={onEmergency}
-            onExtendTime={onExtendTime}
-          />
-        ))}
+      <div className="vehicle-legend" aria-label="Vehicle dot legend">
+        <span className="legend-title">VEHICLE KEY</span>
+        <span className="legend-item"><i className="legend-dot legend-dot--standard" /> Cars, buses, trucks & motorcycles (size varies)</span>
+        <span className="legend-item"><i className="legend-dot legend-dot--emergency" /> Ambulance & fire brigade</span>
       </div>
     </div>
   );
